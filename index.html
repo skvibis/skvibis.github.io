@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="yandex-verification" content="47f681a3cba27ac9" />
+  <title>Подбор мотоцикла по росту, весу, бюджету и задачам — Калькулятор посадки</title>
+  <meta name="description" content="Умный подбор мотоцикла по росту, весу райдера, бюджету, региону РФ и езде с пассажиром. База японских, европейских, американских и лучших китайских моделей.">
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #151922;
+      --border: #262d3d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.25);
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --green-txt: #34d399;
+      --yellow-bg: rgba(245, 158, 11, 0.14);
+      --yellow-txt: #fbbf24;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --red-txt: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 60px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, #ffffff, #93c5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.96rem;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .filters-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .control {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .control input,
+    .control select {
+      background: #0d1017;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 13px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .control input:focus,
+    .control select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .region-bar {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #0d1017;
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      transition: 0.2s;
+    }
+
+    .pill:hover { border-color: #3b465e; }
+    .pill input { accent-color: var(--accent); width: 16px; height: 16px; cursor: pointer; }
+
+    .pill.china-btn {
+      border-color: #5c431d;
+      background: #1c160c;
+      color: #fbbf24;
+      margin-left: auto;
+    }
+
+    .china-info {
+      display: none;
+      background: linear-gradient(90deg, #1f180d, #17130c);
+      border: 1px solid #6b4e23;
+      color: #fde68a;
+      padding: 13px 18px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      font-size: 0.88rem;
+    }
+
+    .china-info.visible { display: block; }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .stats-row strong { color: var(--text); }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(335px, 1fr));
+      gap: 18px;
+    }
+
+    .bike-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 13px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .bike-card:hover {
+      transform: translateY(-3px);
+      border-color: #3b465e;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .bike-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .bike-type-label {
+      font-size: 0.78rem;
+      color: var(--accent);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .region-badge {
+      font-size: 0.76rem;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: #212736;
+      color: #d1d5db;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .price-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      padding: 8px 12px;
+      border-radius: 9px;
+    }
+
+    .price-strip span {
+      font-size: 0.78rem;
+      color: #93c5fd;
+    }
+
+    .price-strip strong {
+      font-size: 1.02rem;
+      color: #ffffff;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      background: #0d1017;
+      border: 1px solid #1f2533;
+      padding: 10px 8px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .spec-box span {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .spec-box strong {
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    .verdict-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .verdict-item {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 500;
+    }
+
+    .v-ok { background: var(--green-bg); color: var(--green-txt); }
+    .v-warn { background: var(--yellow-bg); color: var(--yellow-txt); }
+    .v-bad { background: var(--red-bg); color: var(--red-txt); }
+
+    .bike-desc {
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .card-footer {
+      font-size: 0.78rem;
+      color: #6b7280;
+      border-top: 1px solid var(--border);
+      padding-top: 9px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .empty-msg {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 50px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: var(--muted);
+    }
+
+    .seo-section {
+      margin-top: 48px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .seo-section h2 {
+      color: var(--text);
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+    }
+
+    .seo-section p { margin-bottom: 10px; }
+
+    @media (max-width: 650px) {
+      .pill.china-btn { margin-left: 0; width: 100%; justify-content: center; }
+      header h1 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Подбор мотоцикла по росту, весу и бюджету</h1>
+    <p>Укажи свои параметры и регион покупки — калькулятор проверит посадку ногами до земли, удерживаемость по весу, комфорт с пассажиром и покажет ориентир цены.</p>
+  </header>
+
+  <section class="filters-box">
+    <div class="control">
+      <label for="heightInput">Твой рост (см)</label>
+      <input type="number" id="heightInput" value="175" min="145" max="215">
+    </div>
+
+    <div class="control">
+      <label for="weightInput">Твой вес (кг)</label>
+      <input type="number" id="weightInput" value="65" min="40" max="160">
+    </div>
+
+    <div class="control">
+      <label for="citySelect">Регион покупки (цена)</label>
+      <select id="citySelect">
+        <option value="msk">Москва и МО (база рынка)</option>
+        <option value="spb">Санкт-Петербург (+2%)</option>
+        <option value="south">Юг РФ / Краснодар (+3%)</option>
+        <option value="regions">Регионы / Урал / Сибирь (+5% доставка)</option>
+        <option value="dv">Дальний Восток (без пробега по РФ, -7%)</option>
+      </select>
+    </div>
+
+    <div class="control">
+      <label for="budgetSelect">Бюджет (до тыс. ₽)</label>
+      <select id="budgetSelect">
+        <option value="99999">Любой бюджет</option>
+        <option value="250">До 250 000 ₽</option>
+        <option value="400">До 400 000 ₽</option>
+        <option value="600">До 600 000 ₽</option>
+        <option value="900">До 900 000 ₽</option>
+        <option value="1500">До 1 500 000 ₽</option>
+      </select>
+    </div>
+
+        <div class="control">
+      <label for="condSelect">Состояние</label>
+      <select id="condSelect">
+        <option value="all">Любое (рынок РФ)</option>
+        <option value="used">Б/У (живой рынок)</option>
+        <option value="ideal">Б/У в идеале (+15% к цене)</option>
+        <option value="new">Новый (салон / импорт)</option>
+      </select>
+    </div>
+
+
+    <div class="control">
+      <label for="typeSelect">Класс и стиль</label>
+      <select id="typeSelect">
+        <option value="all">Все классы</option>
+        <option value="naked">Нейкед / Стрит (город)</option>
+        <option value="road">Классика / Дорожник</option>
+        <option value="sport">Спортбайк</option>
+        <option value="enduro">Эндуро / Бездорожье</option>
+        <option value="touring">Турэндуро / Дальняк</option>
+        <option value="cruiser">Круизер / Чоппер</option>
+      </select>
+    </div>
+
+    <div class="control">
+      <label for="ccSelect">Опыт и кубатура</label>
+      <select id="ccSelect">
+        <option value="all">Любой объем</option>
+        <option value="beginner">Первый байк (до 320 см³)</option>
+        <option value="medium">Средний класс (300–660 см³)</option>
+                <option value="heavy">Мощные (от 650 см³)</option>
+      </select>
+    </div>
+
+    <div class="control">
+      <label for="passSelect">Езда с пассажиром</label>
+      <select id="passSelect">
+        <option value="any">Не важно (езжу один)</option>
+        <option value="ok">Иногда по городу (2-е место есть)</option>
+        <option value="good">Часто вдвоем / трасса (нужен комфорт)</option>
+      </select>
+    </div>
+
+    <div class="control">
+      <label for="searchInput">Поиск по марке / модели</label>
+      <input type="text" id="searchInput" placeholder="Honda, MT-07, Duke...">
+    </div>
+
+    <div class="region-bar">
+      <label class="pill"><input type="checkbox" class="reg-check" value="japan" checked> 🇯🇵 Япония</label>
+      <label class="pill"><input type="checkbox" class="reg-check" value="europe" checked> 🇪🇺 Европа</label>
+      <label class="pill"><input type="checkbox" class="reg-check" value="usa" checked> 🇺🇸 США</label>
+      <label class="pill china-btn"><input type="checkbox" id="chinaCheck"> 🇨🇳 Показать проверенный Китай (ТОП-бренды)</label>
+    </div>
+  </section>
+
+  <div id="chinaAlert" class="china-info">
+    <strong>Включены лучшие китайские бренды:</strong> CFMOTO, Voge (Loncin), Zontes, Kove и Kayo. Эти марки имеют официальных дилеров в РФ, каталоги запчастей и проверенный ресурс.
+  </div>
+
+  <div class="stats-row">
+    <div>Найдено моделей: <strong id="countLabel">0</strong></div>
+    <div>Цены указаны ориентировочно (живой б/у рынок или параллельный импорт новых в РФ)</div>
+  </div>
+
+  <main id="cardsContainer" class="cards-grid"></main>
+
+  <section class="seo-section">
+    <h2>Как работает подбор мотоцикла по росту, весу и региону</h2>
+    <p><strong>1. Проверка посадки по росту:</strong> длина ног по внутреннему шву (inseam) составляет примерно 46.5% от роста человека. Калькулятор сравнивает этот показатель с высотой мотоцикла по седлу (учитывая просадку подвески у эндуро) и показывает, встанешь ли ты полной стопой или только носками.</p>
+    <p><strong>2. Вес байка и запас хода:</strong> объем топливного бака и максимальная скорость помогут сразу понять, как часто придется заезжать на заправку и комфортно ли мотоцикл держит крейсерскую скорость на трассе с пассажиром.</p>
+    <p><strong>3. Региональные цены:</strong> в Москве самый большой выбор техники на складах; на Дальнем Востоке японские мотоциклы без пробега по РФ стоят дешевле, а в регионы добавляется стоимость доставки транспортной компанией.</p>
+  </section>
+</div>
+
+<script>
+  const BIKES = [
+    // ================= ЯПОНИЯ =================
+    { brand: "Yamaha", model: "YBR 125", region: "japan", type: "road", cc: 125, hp: 10, seat: 780, weight: 125, tank: 13, speed: 105, price: 145, pass: "ok", status: "Б/У (очень много)", desc: "Неубиваемая классика для города и учебы. Низкий расход, простая конструкция, но на трассе не хватает мощности." },
+    { brand: "Yamaha", model: "MT-15", region: "japan", type: "naked", cc: 155, hp: 19, seat: 810, weight: 138, tank: 10, speed: 130, price: 340, pass: "ok", status: "Новый / Б/У", desc: "Легкий городской нейкед с перевернутой вилкой и системой VVA. Короткое сиденье для второго номера." },
+    { brand: "Yamaha", model: "MT-25 / MT-03", region: "japan", type: "naked", cc: 250, hp: 35, seat: 780, weight: 168, tank: 14, speed: 165, price: 420, pass: "good", status: "Новый / Б/У", desc: "Двухцилиндровый бодрый стрит с низким седлом. Отлично рулится и уверенно везет двоих в городе." },
+    { brand: "Yamaha", model: "YZF-R3", region: "japan", type: "sport", cc: 321, hp: 42, seat: 780, weight: 169, tank: 14, speed: 180, price: 460, pass: "ok", status: "Новый / Б/У", desc: "Один из лучших легких спортбайков для новичка: низкое седло, прямой руль без сильного наклона вперед." },
+    { brand: "Yamaha", model: "MT-07", region: "japan", type: "naked", cc: 689, hp: 73, seat: 805, weight: 184, tank: 14, speed: 205, price: 680, pass: "good", status: "Новый / Б/У", desc: "Легкий и тяговитый нейкед с отличным балансом для города и трассы." },
+    { brand: "Yamaha", model: "FZ6 / Fazer 600", region: "japan", type: "road", cc: 600, hp: 98, seat: 795, weight: 207, tank: 19.4, speed: 225, price: 390, pass: "good", status: "Б/У (много на рынке)", desc: "Универсальный дорожник с большим баком и широким сиденьем — комфортно вдвоем и на дальняк." },
+    { brand: "Yamaha", model: "XJ6 Diversion", region: "japan", type: "road", cc: 600, hp: 78, seat: 785, weight: 205, tank: 17.3, speed: 205, price: 420, pass: "good", status: "Б/У (много на рынке)", desc: "Мягкий и предсказуемый четырехцилиндровый дорожник для города и путешествий." },
+    { brand: "Yamaha", model: "FZ8 / Fazer 8", region: "japan", type: "road", cc: 779, hp: 106, seat: 815, weight: 215, tank: 17, speed: 230, price: 540, pass: "good", status: "Б/У", desc: "Мощный дорожник для уверенного райдера: отличная тяга с низов и комфорт для пассажира." },
+    { brand: "Yamaha", model: "TDM 900", region: "japan", type: "touring", cc: 897, hp: 86, seat: 825, weight: 223, tank: 20, speed: 215, price: 430, pass: "good", status: "Б/У", desc: "Надежный асфальтовый турэндуро с большим баком и мягкой подвеской для двоих." },
+    { brand: "Yamaha", model: "Tenere 700", region: "japan", type: "enduro", cc: 689, hp: 73, seat: 875, weight: 204, tank: 16, speed: 185, price: 1050, pass: "good", status: "Новый / Б/У", desc: "Эталонный раллийный турэндуро для тяжелого бездорожья и экспедиций. Высокий по седлу." },
+    { brand: "Yamaha", model: "Drag Star 400 / 650", region: "japan", type: "cruiser", cc: 400, hp: 33, seat: 670, weight: 215, tank: 15, speed: 140, price: 320, pass: "good", status: "Б/У (много на рынке)", desc: "Классический круизер на кардане с очень низкой посадкой — подойдет при невысоком росте." },
+    { brand: "Yamaha", model: "Drag Star 1100", region: "japan", type: "cruiser", cc: 1063, hp: 62, seat: 690, weight: 272, tank: 17, speed: 175, price: 470, pass: "good", status: "Б/У", desc: "Большой тяжелый круизер с паровозной тягой для неспешных поездок вдвоем." },
+    { brand: "Yamaha", model: "WR250R / X", region: "japan", type: "enduro", cc: 250, hp: 30, seat: 930, weight: 134, tank: 7.6, speed: 135, price: 480, pass: "no", status: "Б/У", desc: "Ресурсный легкий эндуро/мотард. Очень высокий по седлу, нужен рост от 180 см." },
+    { brand: "Yamaha", model: "XT250 Serow", region: "japan", type: "enduro", cc: 249, hp: 20, seat: 810, weight: 130, tank: 9.8, speed: 120, price: 350, pass: "ok", status: "Б/У", desc: "Уникальный низкий горный эндуро с мягкой подвеской — идеален для леса при невысоком росте." },
+
+    { brand: "Honda", model: "CB400 Super Four", region: "japan", type: "road", cc: 399, hp: 53, seat: 755, weight: 198, tank: 18, speed: 185, price: 330, pass: "good", status: "Б/У (очень много)", desc: "Эталон первого серьезного мотоцикла. Низкое седло, мягкая подвеска, удобен для пассажира." },
+    { brand: "Honda", model: "CB600F Hornet", region: "japan", type: "naked", cc: 599, hp: 98, seat: 800, weight: 198, tank: 19, speed: 225, price: 390, pass: "good", status: "Б/У (много на рынке)", desc: "Бодрый четырехцилиндровый стрит с мотором от спортбайка и большим запасом хода." },
+    { brand: "Honda", model: "CB500F / CBR500R", region: "japan", type: "naked", cc: 471, hp: 47, seat: 785, weight: 189, tank: 17.1, speed: 180, price: 540, pass: "good", status: "Новый / Б/У", desc: "Современный экономичный двухцилиндровый дорожник с ровной тягой и малым расходом." },
+    { brand: "Honda", model: "CB650R / CBR650R", region: "japan", type: "naked", cc: 649, hp: 95, seat: 810, weight: 202, tank: 15.4, speed: 225, price: 780, pass: "good", status: "Новый / Б/У", desc: "Стильный четырехцилиндровый байк с отличными тормозами и перевернутой вилкой." },
+    { brand: "Honda", model: "CBR250R / CBR300R", region: "japan", type: "sport", cc: 250, hp: 26, seat: 780, weight: 162, tank: 13, speed: 155, price: 310, pass: "ok", status: "Б/У (много на рынке)", desc: "Дружелюбный легкий спорт-турист с прямой посадкой и низким расходом топлива." },
+    { brand: "Honda", model: "CBR600F4i", region: "japan", type: "sport", cc: 599, hp: 110, seat: 810, weight: 199, tank: 18, speed: 250, price: 380, pass: "good", status: "Б/У", desc: "Культовый спорт-турист с удобным цельным или раздельным седлом и высоким ресурсом." },
+    { brand: "Honda", model: "VFR800 Interceptor", region: "japan", type: "touring", cc: 782, hp: 109, seat: 805, weight: 244, tank: 21.5, speed: 240, price: 450, pass: "good", status: "Б/У", desc: "Легендарный спорт-турист с мотором V4 и консольным маятником для быстрых дальняков вдвоем." },
+    { brand: "Honda", model: "NC750X", region: "japan", type: "touring", cc: 745, hp: 58, seat: 800, weight: 214, tank: 14.1, speed: 185, price: 690, pass: "good", status: "Новый / Б/У", desc: "Практичный кроссовер с багажником под шлем вместо бака и низким центром тяжести." },
+    { brand: "Honda", model: "Transalp XL650V / 700V", region: "japan", type: "touring", cc: 680, hp: 60, seat: 840, weight: 218, tank: 17.5, speed: 180, price: 440, pass: "good", status: "Б/У (много на рынке)", desc: "Надежный турэндуро для плохих дорог и путешествий с пассажиром." },
+    { brand: "Honda", model: "CRF1000L / 1100L Africa Twin", region: "japan", type: "touring", cc: 1084, hp: 102, seat: 850, weight: 238, tank: 18.8, speed: 205, price: 1150, pass: "good", status: "Новый / Б/У", desc: "Флагманский внедорожный турист для любых дорог и дальних путешествий вдвоем." },
+    { brand: "Honda", model: "CRF250L / CRF300L", region: "japan", type: "enduro", cc: 250, hp: 23, seat: 875, weight: 144, tank: 7.8, speed: 130, price: 450, pass: "ok", status: "Новый / Б/У", desc: "Надежный эндуро двойного назначения. Высокий по седлу, но очень легкий и мягкий." },
+        { brand: "Honda", model: "Shadow 400 / 750", region: "japan", type: "cruiser", cc: 745, hp: 45, seat: 658, weight: 238, tank: 14.6, speed: 155, price: 380, pass: "good", status: "Б/У (много на рынке)", desc: "Низкий ресурсный круизер на кардане. Отличный комфорт для поездок вдвоем." },
+    { brand: "Honda", model: "Steed 400", region: "japan", type: "cruiser", cc: 398, hp: 31, seat: 675, weight: 213, tank: 11, speed: 135, price: 245, pass: "ok", status: "Б/У (много на рынке)", desc: "Бюджетный классический чоппер с очень низкой посадкой для города." },
+
+    { brand: "Kawasaki", model: "Ninja 250 / 300 / 400", region: "japan", type: "sport", cc: 399, hp: 45, seat: 785, weight: 168, tank: 14, speed: 185, price: 430, pass: "ok", status: "Новый / Б/У", desc: "Самый популярный легкий спортбайк. Низкое седло, легкое управление, бодрый мотор." },
+    { brand: "Kawasaki", model: "Z400 / Z650", region: "japan", type: "naked", cc: 649, hp: 68, seat: 790, weight: 187, tank: 15, speed: 205, price: 580, pass: "good", status: "Новый / Б/У", desc: "Компактный и узкий в талии нейкед — ногами доставать проще, чем на многих аналогах." },
+    { brand: "Kawasaki", model: "Z750 / Z800", region: "japan", type: "naked", cc: 806, hp: 113, seat: 834, weight: 229, tank: 17, speed: 235, price: 520, pass: "ok", status: "Б/У", desc: "Агрессивный тяжелый стритфайтер с мощной рядной четверкой. Требует опыта." },
+    { brand: "Kawasaki", model: "ER-6n / ER-6f", region: "japan", type: "road", cc: 649, hp: 72, seat: 805, weight: 204, tank: 16, speed: 205, price: 370, pass: "good", status: "Б/У (много на рынке)", desc: "Популярный среднекубатурный дорожник с тяговитым 2-цилиндровым мотором." },
+    { brand: "Kawasaki", model: "Versys 650", region: "japan", type: "touring", cc: 649, hp: 69, seat: 840, weight: 217, tank: 21, speed: 195, price: 550, pass: "good", status: "Новый / Б/У", desc: "Высокий дорожный турэндуро с огромным баком 21 л для плохих дорог и дальняков с пассажиром." },
+    { brand: "Kawasaki", model: "Vulcan S 650", region: "japan", type: "cruiser", cc: 649, hp: 61, seat: 705, weight: 229, tank: 14, speed: 185, price: 620, pass: "good", status: "Новый / Б/У", desc: "Современный круизер с регулируемой под рост эргономикой и очень низкой посадкой." },
+    { brand: "Kawasaki", model: "KLX250S", region: "japan", type: "enduro", cc: 249, hp: 22, seat: 890, weight: 138, tank: 7.7, speed: 125, price: 360, pass: "no", status: "Б/У", desc: "Простой и надежный японский софт-эндуро с инжектором и электростартером." },
+
+    { brand: "Suzuki", model: "GSF 400 / 600 / 650 Bandit", region: "japan", type: "road", cc: 656, hp: 85, seat: 790, weight: 215, tank: 19, speed: 215, price: 340, pass: "good", status: "Б/У (очень много)", desc: "Классический неубиваемый дорожник с большим баком и широким сиденьем для двоих." },
+    { brand: "Suzuki", model: "GSR 400 / 600", region: "japan", type: "naked", cc: 599, hp: 98, seat: 785, weight: 205, tank: 16.5, speed: 225, price: 370, pass: "good", status: "Б/У (много на рынке)", desc: "Крепкий дорожник с широким сиденьем и мощным мотором от спортбайка." },
+    { brand: "Suzuki", model: "SV650", region: "japan", type: "naked", cc: 645, hp: 76, seat: 785, weight: 197, tank: 14.5, speed: 210, price: 480, pass: "ok", status: "Новый / Б/У", desc: "Легендарный узкий V-Twin — очень легко доставать до земли, отличная тяга с низов." },
+    { brand: "Suzuki", model: "V-Strom 650", region: "japan", type: "touring", cc: 645, hp: 71, seat: 835, weight: 216, tank: 20, speed: 195, price: 590, pass: "good", status: "Новый / Б/У", desc: "Один из лучших среднекубатурных туристов с баком 20 л для езды вдвоем на дальняк." },
+    { brand: "Suzuki", model: "Boulevard M50 / C50 (800)", region: "japan", type: "cruiser", cc: 805, hp: 53, seat: 700, weight: 269, tank: 15.5, speed: 165, price: 480, pass: "good", status: "Б/У (много на рынке)", desc: "Массивный круизер на кардане с низкой посадкой, но тяжелый при маневрах на месте." },
+    { brand: "Suzuki", model: "DR-Z400SM / S", region: "japan", type: "enduro", cc: 398, hp: 40, seat: 890, weight: 145, tank: 10, speed: 150, price: 430, pass: "no", status: "Б/У (много на рынке)", desc: "Легендарный мотард/эндуро для города и бездорожья. Высокий, не для пассажира." },
+
+    // ================= ЕВРОПА =================
+    { brand: "KTM", model: "Duke 250 / 390", region: "europe", type: "naked", cc: 373, hp: 44, seat: 820, weight: 165, tank: 13.4, speed: 170, price: 470, pass: "ok", status: "Новый / Б/У", desc: "Дерзкий и легкий городской стрит с отличными тормозами и электроникой." },
+    { brand: "KTM", model: "790 / 890 Duke", region: "europe", type: "naked", cc: 889, hp: 115, seat: 820, weight: 189, tank: 14, speed: 240, price: 890, pass: "ok", status: "Новый / Б/У", desc: "Ультралегкий и злой нейкед («Скальпель») с топовой электроникой и тормозами." },
+    { brand: "KTM", model: "390 Adventure", region: "europe", type: "touring", cc: 373, hp: 44, seat: 855, weight: 172, tank: 14.5, speed: 165, price: 540, pass: "good", status: "Новый / Б/У", desc: "Легкий турэндуро для асфальта и грунта. Хорошо подходит высоким райдерам." },
+    { brand: "BMW", model: "G 310 R / GS", region: "europe", type: "naked", cc: 313, hp: 34, seat: 785, weight: 164, tank: 11, speed: 145, price: 430, pass: "good", status: "Новый / Б/У", desc: "Доступный городской BMW. Комфортная подвеска, широкое сиденье для двоих." },
+    { brand: "BMW", model: "F 750 GS / F 850 GS", region: "europe", type: "touring", cc: 853, hp: 77, seat: 815, weight: 227, tank: 15, speed: 195, price: 950, pass: "good", status: "Новый / Б/У", desc: "Технологичный турэндуро с кучей опций и комфортом для дальняков вдвоем." },
+    { brand: "BMW", model: "F 800 R", region: "europe", type: "naked", cc: 798, hp: 90, seat: 790, weight: 202, tank: 15, speed: 215, price: 520, pass: "good", status: "Б/У (много на рынке)", desc: "Сбалансированный городской родстер с низким центром тяжести." },
+    { brand: "BMW", model: "R 1200 GS / R 1250 GS", region: "europe", type: "touring", cc: 1254, hp: 136, seat: 850, weight: 249, tank: 20, speed: 215, price: 1450, pass: "good", status: "Новый / Б/У", desc: "Главный кругосветный турэндуро в мире. Максимальный комфорт для пилота и пассажира." },
+    { brand: "Triumph", model: "Trident 660", region: "europe", type: "naked", cc: 660, hp: 81, seat: 805, weight: 189, tank: 14, speed: 210, price: 790, pass: "ok", status: "Новый / Б/У", desc: "Трехцилиндровый стильный родстер с ровной тягой и компактными габаритами." },
+    { brand: "Triumph", model: "Street Triple 675 / 765", region: "europe", type: "naked", cc: 765, hp: 123, seat: 825, weight: 188, tank: 17.4, speed: 245, price: 820, pass: "ok", status: "Новый / Б/У", desc: "Один из лучших по управляемости нейкедов в классе с легким весом и мощным мотором." },
+    { brand: "Triumph", model: "Tiger 800 / 900", region: "europe", type: "touring", cc: 888, hp: 95, seat: 810, weight: 215, tank: 20, speed: 205, price: 980, pass: "good", status: "Новый / Б/У", desc: "Универсальный турэндуро с регулировкой высоты седла и отличным комфортом вдвоем." },
+    { brand: "Ducati", model: "Scrambler Icon 800", region: "europe", type: "naked", cc: 803, hp: 73, seat: 798, weight: 189, tank: 13.5, speed: 195, price: 780, pass: "ok", status: "Новый / Б/У", desc: "Харизматичный городской скремблер с легкой управляемостью." },
+    { brand: "Ducati", model: "Monster 797 / 821", region: "europe", type: "naked", cc: 821, hp: 109, seat: 805, weight: 195, tank: 16.5, speed: 230, price: 790, pass: "ok", status: "Б/У", desc: "Яркий итальянский нейкед с мощным мотором и острым рулением." },
+    { brand: "Aprilia", model: "RS 660 / Tuono 660", region: "europe", type: "sport", cc: 659, hp: 100, seat: 820, weight: 183, tank: 15, speed: 235, price: 1100, pass: "ok", status: "Новый / Б/У", desc: "Легкий современный итальянский спортбайк с топовой электроникой и отличной рулежкой." },
+    { brand: "Husqvarna", model: "Svartpilen 401", region: "europe", type: "naked", cc: 373, hp: 44, seat: 835, weight: 152, tank: 9.5, speed: 165, price: 480, pass: "no", status: "Новый / Б/У", desc: "Сверхлегкий дизайнерский скремблер. Короткое сиденье — лучше ездить одному." },
+    { brand: "Husqvarna", model: "701 Supermoto / Enduro", region: "europe", type: "enduro", cc: 693, hp: 74, seat: 890, weight: 156, tank: 13, speed: 195, price: 960, pass: "no", status: "Новый / Б/У", desc: "Самый мощный и легкий одноцилиндровый мотард для города и трека. Только для высокого райдера." },
+
+    // ================= США =================
+    { brand: "Harley-Davidson", model: "Sportster Iron 883 / 1200", region: "usa", type: "cruiser", cc: 883, hp: 53, seat: 760, weight: 256, tank: 12.5, speed: 170, price: 790, pass: "ok", status: "Б/У (много на рынке)", desc: "Железная классика с харизмой. Низкое седло, но тяжелый вес при маневрах на месте." },
+    { brand: "Harley-Davidson", model: "Street 750", region: "usa", type: "cruiser", cc: 749, hp: 53, seat: 720, weight: 233, tank: 13.1, speed: 175, price: 540, pass: "ok", status: "Б/У", desc: "Самый легкий городской Harley с жидкостным охлаждением и низкой посадкой." },
+    { brand: "Harley-Davidson", model: "Softail Street Bob / Fat Bob", region: "usa", type: "cruiser", cc: 1745, hp: 86, seat: 680, weight: 297, tank: 13.2, speed: 190, price: 1450, pass: "good", status: "Новый / Б/У", desc: "Мощный круизер с очень низкой посадкой, но большой массой — нужен опыт." },
+    { brand: "Harley-Davidson", model: "Dyna Street Bob / Low Rider", region: "usa", type: "cruiser", cc: 1584, hp: 76, seat: 680, weight: 304, tank: 17.8, speed: 185, price: 980, pass: "good", status: "Б/У", desc: "Классический американский круизер с большим баком и низким центром тяжести." },
+        { brand: "Indian", model: "Scout / Scout Bobber", region: "usa", type: "cruiser", cc: 1133, hp: 100, seat: 649, weight: 254, tank: 12.5, speed: 195, price: 1150, pass: "ok", status: "Новый / Б/У", desc: "Современный мощный круизер с экстремально низким центром тяжести и посадкой." },
+    { brand: "Indian", model: "FTR 1200", region: "usa", type: "naked", cc: 1203, hp: 123, seat: 805, weight: 233, tank: 13, speed: 220, price: 1250, pass: "ok", status: "Новый / Б/У", desc: "Американский флэт-трекер с взрывным мотором V-Twin и спортивной подвеской." },
+
+    // ================= ЛУЧШИЙ КИТАЙ (только по кнопке) =================
+    { brand: "CFMOTO", model: "300NK / 450NK", region: "china", type: "naked", cc: 449, hp: 47, seat: 795, weight: 165, tank: 14, speed: 180, price: 540, pass: "ok", status: "Новый (официально в РФ)", desc: "Проверенный китайский бренд с запчастями в РФ и бодрым 2-цилиндровым мотором." },
+    { brand: "CFMOTO", model: "450SR", region: "china", type: "sport", cc: 449, hp: 47, seat: 795, weight: 168, tank: 14, speed: 190, price: 580, pass: "ok", status: "Новый (официально в РФ)", desc: "Один из самых популярных легких спортбайков с отличной динамикой и тормозами Brembo." },
+    { brand: "CFMOTO", model: "450MT", region: "china", type: "touring", cc: 449, hp: 44, seat: 820, weight: 185, tank: 17.5, speed: 165, price: 650, pass: "good", status: "Новый (официально в РФ)", desc: "Легкий двухцилиндровый турэндуро со спицованными колесами и регулируемым седлом." },
+    { brand: "Voge", model: "300R / 525R", region: "china", type: "naked", cc: 494, hp: 48, seat: 785, weight: 188, tank: 16.5, speed: 175, price: 530, pass: "good", status: "Новый (официально в РФ)", desc: "Суббренд концерна Loncin (делает моторы для BMW). Качественная сборка и подвески KYB." },
+    { brand: "Voge", model: "300 Rally", region: "china", type: "enduro", cc: 292, hp: 29, seat: 905, weight: 158, tank: 11, speed: 135, price: 370, pass: "ok", status: "Новый (официально в РФ)", desc: "Бюджетный тур-эндуро с водяным охлаждением. Очень высокий — нужен рост от 178 см." },
+    { brand: "Zontes", model: "350T / 350R", region: "china", type: "touring", cc: 348, hp: 39, seat: 795, weight: 185, tank: 19, speed: 160, price: 460, pass: "good", status: "Новый (официально в РФ)", desc: "Богатая комплектация с баком 19 л: бесключевой доступ, датчики давления в шинах, TFT-экран." },
+    { brand: "Kove", model: "450 Rally / 510X", region: "china", type: "enduro", cc: 498, hp: 48, seat: 830, weight: 205, tank: 20, speed: 170, price: 690, pass: "good", status: "Новый (официально в РФ)", desc: "Бренд с опытом ралли Дакар. Отличная геометрия, большой бак и подвески для туризма." },
+    { brand: "Kayo", model: "K1 / T2 Enduro (или питбайки 125/140)", region: "china", type: "enduro", cc: 250, hp: 21, seat: 875, weight: 108, tank: 6.7, speed: 105, price: 165, pass: "no", status: "Новый / Б/У (очень много)", desc: "Народный стандарт для леса, дачи и обучения оффроуду. Только для одного райдера." }
+  ];
+
+  const REGION_LABELS = { japan: "🇯🇵 Япония", europe: "🇪🇺 Европа", usa: "🇺🇸 США", china: "🇨🇳 Китай (ТОП)" };
+  const TYPE_LABELS = { naked: "Нейкед / Стрит", road: "Классика / Дорожник", sport: "Спортбайк", enduro: "Эндуро / Оффроуд", touring: "Турэндуро / Турист", cruiser: "Круизер / Чоппер" };
+  const CITY_CONFIG = { msk: { mult: 1.00, label: "Москва" }, spb: { mult: 1.02, label: "СПБ" }, south: { mult: 1.03, label: "Юг РФ" }, regions: { mult: 1.05, label: "Регионы РФ" }, dv: { mult: 0.93, label: "Дальний Восток" } };
+  const condSelect = document.getElementById("condSelect");
+  const heightInput = document.getElementById("heightInput");
+  const weightInput = document.getElementById("weightInput");
+  const citySelect = document.getElementById("citySelect");
+  const budgetSelect = document.getElementById("budgetSelect");
+
+  const typeSelect = document.getElementById("typeSelect");
+  const ccSelect = document.getElementById("ccSelect");
+  const passSelect = document.getElementById("passSelect");
+  const searchInput = document.getElementById("searchInput");
+  const chinaCheck = document.getElementById("chinaCheck");
+  const chinaAlert = document.getElementById("chinaAlert");
+  const cardsContainer = document.getElementById("cardsContainer");
+  const countLabel = document.getElementById("countLabel");
+  const regChecks = document.querySelectorAll(".reg-check");
+
+  function getAdjustedThousands(baseThousands, cityKey, condKey, statusStr) {
+    const conf = CITY_CONFIG[cityKey] || CITY_CONFIG.msk;
+    const isOnlyNew = statusStr.startsWith("Новый (");
+    const isOnlyUsed = statusStr.startsWith("Б/У");
+
+    let condMult = 1.0;
+    if (condKey === "ideal") {
+      condMult = isOnlyNew ? 1.0 : 1.15;
+    } else if (condKey === "new") {
+      condMult = isOnlyNew ? 1.0 : 1.55;
+    } else if (condKey === "used") {
+      condMult = isOnlyUsed ? 1.0 : 0.85;
+    }
+
+    return Math.round((baseThousands * conf.mult * condMult) / 5) * 5;
+  }
+
+  function formatPrice(baseThousands, cityKey, condKey, statusStr) {
+    return (getAdjustedThousands(baseThousands, cityKey, condKey, statusStr) * 1000).toLocaleString("ru-RU") + " ₽";
+  }
+
+  function checkSeat(userHeight, seatHeight, bikeType) {
+    const inseam = (userHeight * 0.465 * 10) + 25;
+    const realSeat = bikeType === "enduro" ? seatHeight - 35 : seatHeight;
+    const diff = inseam - realSeat;
+    if (diff >= 15) return { cls: "v-ok", text: "🟢 Полная стопа на земле — уверенная посадка" };
+    if (diff >= -35) return { cls: "v-warn", text: "🟡 Половина стопы / носки — нормально при опыте" };
+    return { cls: "v-bad", text: "🔴 Высоковат — достанешь только краем носка" };
+  }
+
+  function checkWeight(userWeight, bikeWeight) {
+    const ratio = bikeWeight / userWeight;
+    if (ratio <= 2.6) return { cls: "v-ok", text: "🟢 Легко удерживать (" + bikeWeight + " кг при твоем весе)" };
+    if (ratio <= 3.3) return { cls: "v-warn", text: "🟡 Средний вес (" + bikeWeight + " кг) — требует аккуратности" };
+    return { cls: "v-bad", text: "🔴 Тяжелый для твоего веса (" + bikeWeight + " кг на месте)" };
+  }
+
+  function checkPassenger(passStatus) {
+    if (passStatus === "good") return { cls: "v-ok", text: "🟢 Отлично подходит для езды вдвоем" };
+    if (passStatus === "ok") return { cls: "v-warn", text: "🟡 Вдвоем можно на небольшие дистанции" };
+    return { cls: "v-bad", text: "🔴 Только для одного (нет места/тяги для двоих)" };
+  }
+
+  function updateList() {
+    const h = Number(heightInput.value) || 175;
+    const w = Number(weightInput.value) || 65;
+    const cityKey = citySelect.value;
+    const condKey = condSelect.value;
+    const maxBudget = Number(budgetSelect.value) || 99999;
+    const selectedType = typeSelect.value;
+    const selectedCc = ccSelect.value;
+    const selectedPass = passSelect.value;
+    const query = searchInput.value.trim().toLowerCase();
+    const showChina = chinaCheck.checked;
+
+    chinaAlert.classList.toggle("visible", showChina);
+
+    const activeRegions = [];
+    regChecks.forEach(cb => { if (cb.checked) activeRegions.push(cb.value); });
+    if (showChina) activeRegions.push("china");
+
+    const list = BIKES.filter(item => {
+      if (!activeRegions.includes(item.region)) return false;
+      if (selectedType !== "all" && item.type !== selectedType) return false;
+
+      if (condKey === "new" && item.status.startsWith("Б/У")) return false;
+      if ((condKey === "used" || condKey === "ideal") && item.status.startsWith("Новый (")) return false;
+
+      if (getAdjustedThousands(item.price, cityKey, condKey, item.status) > maxBudget) return false;
+      if (selectedCc === "beginner" && item.cc > 320) return false;
+      if (selectedCc === "medium" && (item.cc <= 300 || item.cc > 660)) return false;
+      if (selectedCc === "heavy" && item.cc <= 650) return false;
+      if (selectedPass === "ok" && item.pass === "no") return false;
+      if (selectedPass === "good" && item.pass !== "good") return false;
+      if (query && !(item.brand + " " + item.model).toLowerCase().includes(query)) return false;
+      return true;
+    });
+
+    countLabel.textContent = list.length;
+
+    if (list.length === 0) {
+      cardsContainer.innerHTML = '<div class="empty-msg">По этим параметрам мотоциклов не найдено. Попробуй изменить состояние, увеличить бюджет или сменить класс.</div>';
+      return;
+    }
+
+    let html = "";
+    const cityLabel = CITY_CONFIG[cityKey].label;
+    const condTextMap = { all: "", used: " • Б/У", ideal: " • Б/У идеал", new: " • Новый" };
+    const condSuffix = condTextMap[condKey] || "";
+
+    list.forEach(item => {
+      const seatVerdict = checkSeat(h, item.seat, item.type);
+      const weightVerdict = checkWeight(w, item.weight);
+      const passVerdict = checkPassenger(item.pass);
+      const priceText = formatPrice(item.price, cityKey, condKey, item.status);
+
+      html += `<article class="bike-card">
+        <div>
+          <div class="card-header">
+            <div>
+              <div class="bike-name">${item.brand} ${item.model}</div>
+              <div class="bike-type-label">${TYPE_LABELS[item.type]}</div>
+            </div>
+            <span class="region-badge">${REGION_LABELS[item.region]}</span>
+          </div>
+        </div>
+        <div class="price-strip">
+          <span>Ориентир (${cityLabel}${condSuffix}):</span>
+          <strong>~ ${priceText}</strong>
+        </div>
+        <div class="specs-grid">
+          <div class="spec-box"><span>Двигатель</span><strong>${item.cc} см³ / ${item.hp} л.с.</strong></div>
+          <div class="spec-box"><span>Седло</span><strong>${item.seat} мм</strong></div>
+          <div class="spec-box"><span>Вес</span><strong>${item.weight} кг</strong></div>
+          <div class="spec-box"><span>Бак</span><strong>${item.tank} л</strong></div>
+          <div class="spec-box"><span>Макс. скорость</span><strong>~${item.speed} км/ч</strong></div>
+          <div class="spec-box"><span>Пассажир</span><strong>${item.pass === "good" ? "Комфорт" : (item.pass === "ok" ? "Временно" : "Нет")}</strong></div>
+        </div>
+        <div class="verdict-list">
+          <div class="verdict-item ${seatVerdict.cls}">${seatVerdict.text}</div>
+          <div class="verdict-item ${weightVerdict.cls}">${weightVerdict.text}</div>
+          <div class="verdict-item ${passVerdict.cls}">${passVerdict.text}</div>
+        </div>
+        <p class="bike-desc">${item.desc}</p>
+        <div class="card-footer"><span>Рынок РФ: ${item.status}</span></div>
+      </article>`;
+    });
+
+    cardsContainer.innerHTML = html;
+  }
+
+  [heightInput, weightInput, citySelect, condSelect, budgetSelect, typeSelect, ccSelect, passSelect, searchInput, chinaCheck, ...regChecks].forEach(el => {
+    el.addEventListener("input", updateList);
+    el.addEventListener("change", updateList);
+  });
+
+  updateList();
+</script>
+</body>
+</html>
